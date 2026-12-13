@@ -50,6 +50,7 @@ let volumeSlider, sliderMinus, sliderPlus, reloadGameButton, homeButton, fullscr
 let snowflakes = [];
 
 let isExploding = false;
+let isFinishing = false;
 
 class Preload {
     preload() {
@@ -181,6 +182,7 @@ class BaseLevel extends Phaser.Scene {
 
         isDying = false;
         isExploding = false;
+        isFinishing = false;
 
         // Camera
         camera = this.cameras.main;
@@ -815,6 +817,12 @@ function shoot() {
     }
 }
 
+function removeMarioColliders() {
+    for (const collider of Object.values(mario.colliders)) {
+        level.physics.world.removeCollider(collider);
+    }
+}
+
 //mario dies - Settings
 function playerDie(showDieAnimation = true) {
     if (isDying) return;
@@ -827,12 +835,7 @@ function playerDie(showDieAnimation = true) {
         mario.setFrame(6);
         isDying = true;
 
-        level.physics.world.removeCollider(mario.colliders.iceCollider);
-        level.physics.world.removeCollider(mario.colliders.floorLayerCollider);
-        level.physics.world.removeCollider(mario.colliders.enemyLayerCollider);
-        level.physics.world.removeCollider(mario.colliders.platformsCollider);
-        level.physics.world.removeCollider(mario.colliders.bulletsNormalCollider);
-        level.physics.world.removeCollider(mario.colliders.bulletsRedCollider);
+        removeMarioColliders();
 
         level.time.delayedCall(1650, () => {
             incrementFails();
@@ -870,6 +873,9 @@ function backToMenu() {
 
 // Handle finish -> increment level, if level > exist => finishAll, otherwise finish + neues Level
 function handleFinish() {
+    if (isDying || isFinishing) return;
+    isFinishing = true;
+
     currentLevel++;
     Config.startCurrentLevel = currentLevel;
     totalFails += fails;
@@ -884,10 +890,13 @@ function handleFinish() {
 }
 
 function handleExplosionDying() {
-    if (isExploding) return;
+    if (isExploding || isDying) return;
 
     isExploding = true;
     isDying = true;
+    music.stop();
+    removeMarioColliders();
+
     const explosionAnim = level.add.sprite(mario.x, mario.y, 'explosion');
     explosionAnim.anims.play(Config.explosion.frames.framesName);
     explosionSound.play();
@@ -943,6 +952,7 @@ function resetVariables(resetCounter, resetLevels, resetTotalFails = false) {
     isMovingRight = false;
     isJump = false;
     isFire = false;
+    isFinishing = false;
     counter = 0;
     maxFireballs = Config.fire.maxFireballs;
     snowflakes = [];
@@ -970,7 +980,7 @@ function handleGoombaWallCollision(goomba, wall) {
 }
 
 function handleGoombaHit(mario, goomba) {
-    if (goomba.hit) return;
+    if (isDying || goomba.hit) return;
 
     let marioBottom = mario.y + mario.body.height / 2;
     let goombaTop = goomba.y - goomba.body.height / 2;
@@ -1029,6 +1039,8 @@ function mptouchedown(mplayer, mplatform) {
 
 // coins collecting
 function collectCoins(mario, coin) {
+    if (isDying) return;
+
     coin.destroy();
 
     updateScoreText(Config.coins.coinPoints);
