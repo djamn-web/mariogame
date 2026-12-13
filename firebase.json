@@ -13,6 +13,17 @@
       "game/assets/other/**",
       "game/assets/tiled/**"
     ],
+    "headers": [
+      {
+        "source": "**/*.@(html|htm|js|css)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "max-age=0, no-store"
+          }
+        ]
+      }
+    ],
     "rewrites": [
       {
         "source": "**",

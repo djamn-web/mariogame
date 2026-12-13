@@ -65,5 +65,8 @@ node_modules/
 # dotenv environment variables file
 .env
 
+# IDE
+.idea/
+
 # dataconnect generated files
 .dataconnect
