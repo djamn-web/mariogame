@@ -727,9 +727,9 @@ function handleBreakingIce(breakingIce) {
     if (!breakingIce.active) return;
 
     const iceAnimsConfig = Config.breakingIce.frames;
-    const iceStartingX = breakingIce.x - 32 / 2;
-    const iceStartingY = breakingIce.y - 32 / 2;
-    const iceEndingX = iceStartingX + 32;
+    const iceStartingX = breakingIce.x - breakingIce.displayWidth / 2;
+    const iceStartingY = breakingIce.y - breakingIce.displayHeight / 2;
+    const iceEndingX = iceStartingX + breakingIce.displayWidth;
 
     const marioStartingX = mario.x - mario.body.width / 2;
     const marioEndingX = marioStartingX + mario.body.width;
@@ -741,7 +741,7 @@ function handleBreakingIce(breakingIce) {
     if (isOnIceY && isOverlappingX) {
         if (!breakingIce.timeoutActive) {
             breakingIce.timeoutActive = true;
-            breakingIce.startTime = Date.now();
+            breakingIce.startTime = level.time.now;
         }
 
         if (!breakingIce.anims.isPlaying && !breakingIce.animationComplete) {
@@ -755,7 +755,7 @@ function handleBreakingIce(breakingIce) {
             });
         }
 
-        const timeElapsed = Date.now() - breakingIce.startTime;
+        const timeElapsed = level.time.now - breakingIce.startTime;
         const animationDuration = (iceAnimsConfig.breakingAnimation.length / iceAnimsConfig.frameRate) * 1000; // in milliseconds
         const additionalWaitTime = (1 / iceAnimsConfig.frameRate) * iceAnimsConfig.additionalWaitTimeMultiplier;
         const totalTimeNeeded = animationDuration + additionalWaitTime;
