@@ -334,8 +334,12 @@ class BaseLevel extends Phaser.Scene {
             return true;
         })
 
-        for (const breakingIce of breakingIces) {
+        for (let i = breakingIces.length - 1; i >= 0; i--) {
+            const breakingIce = breakingIces[i];
             handleBreakingIce(breakingIce);
+            if (!breakingIce.active) {
+                breakingIces.splice(i, 1);
+            }
         }
     }
 

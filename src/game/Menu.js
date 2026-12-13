@@ -27,7 +27,10 @@ export class Menu {
     }
 
     renderPage() {
-        this.activeElements.forEach(element => element.destroy());
+        this.activeElements.forEach(element => {
+            this.tweens.killTweensOf(element);
+            element.destroy();
+        });
         this.activeElements = [];
 
         const { width, height } = Config.canvas;
