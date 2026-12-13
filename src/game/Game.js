@@ -7,6 +7,7 @@ import { FinishedLevel, FinishedLastLevel } from './LevelFinish.js';
 
 // global vars
 let lastfire = 0;
+let fireAnimUntil = 0;
 let counter = 0;
 let isMusicMuted = false;
 let fails = 0;
@@ -234,36 +235,52 @@ class BaseLevel extends Phaser.Scene {
     }
 
     update() {
-        if (!isDying && (cursors.left.isDown || hotkeys.left.isDown || isMovingLeft)) { // Left movement
-            mario.anims.play(Config.player.frames.framesName, true);
+        const movingLeft = !isDying && (cursors.left.isDown || hotkeys.left.isDown || isMovingLeft);
+        const movingRight = !isDying && !movingLeft && (cursors.right.isDown || hotkeys.right.isDown || isMovingRight);
+
+        if (movingLeft) {
             mario.setFlipX(!Config.player.initialFlip);
             mario.body.setVelocityX(Config.player.moveLeftVelocity);
-        } else if (!isDying && (cursors.right.isDown || hotkeys.right.isDown || isMovingRight)) { // Right movement
-            mario.anims.play(Config.player.frames.framesName, true);
-            mario.body.setVelocityX(Config.player.moveRightVelocity);
+        } else if (movingRight) {
             mario.setFlipX(Config.player.initialFlip);
-        } else { // If player stands still -> No movement, frame 3
+            mario.body.setVelocityX(Config.player.moveRightVelocity);
+        } else {
             mario.body.setVelocityX(0);
-            if (!isDying) mario.setFrame(Config.player.frames.standingStillFrame);
         }
 
-        if (Config.player.cheat && !isDying && hotkeys.cheat.isDown) {
-            fly();
+        if (!isDying) {
+            if (Config.player.cheat && hotkeys.cheat.isDown) {
+                fly();
+            }
+
+            if (Phaser.Input.Keyboard.JustDown(hotkeys.jump) || Phaser.Input.Keyboard.JustDown(hotkeys.jump2) || Phaser.Input.Keyboard.JustDown(cursors.up)) {
+                jump();
+            }
+
+            if (hotkeys.shoot1.isDown || hotkeys.shoot2.isDown || isFire) {
+                shoot();
+            }
+
+            if (mario.body.y > map.heightInPixels) {
+                playerDie(false);
+            }
         }
 
-        if (!isDying && (Phaser.Input.Keyboard.JustDown(hotkeys.jump) || Phaser.Input.Keyboard.JustDown(hotkeys.jump2) || Phaser.Input.Keyboard.JustDown(cursors.up))) {
-            jump();
-        }
+        if (!isDying) {
+            const isGrounded = onFloor() || mario.body.touching.down;
 
-        // If player is not on floor and jumps -> frame 5
-        if (!isDying && !onFloor() && (hotkeys.jump.isDown || hotkeys.jump2.isDown || cursors.up.isDown || isJump)) { mario.setFrame(Config.player.frames.jumpFrame); }
-
-        if (!isDying && mario.body.y > map.heightInPixels) { playerDie(false); }
-        if (!isDying && isFire) mario.setFrame(Config.player.frames.fireFrame);
-
-        if (!isDying && (hotkeys.shoot1.isDown || hotkeys.shoot2.isDown)) {
-            mario.setFrame(Config.player.frames.fireFrame);
-            shoot();
+            if (this.time.now < fireAnimUntil) {
+                mario.anims.stop();
+                mario.setFrame(Config.player.frames.fireFrame);
+            } else if (!isGrounded) {
+                mario.anims.stop();
+                mario.setFrame(Config.player.frames.jumpFrame);
+            } else if (movingLeft || movingRight) {
+                mario.anims.play(Config.player.frames.framesName, true);
+            } else {
+                mario.anims.stop();
+                mario.setFrame(Config.player.frames.standingStillFrame);
+            }
         }
 
         // parallax
@@ -788,6 +805,7 @@ function shoot() {
 
     if (level.time.now > lastfire && maxFireballs > 0) {
         lastfire = level.time.now + Config.fire.delay;
+        fireAnimUntil = lastfire;
 
         if (mario.flipX) {
             fireball = level.physics.add.sprite(mario.x - 20, mario.y, 'fireball');
@@ -955,6 +973,7 @@ function resetVariables(resetCounter, resetLevels, resetTotalFails = false) {
     coinsAmount = 0;
     score = 0;
     lastfire = 0;
+    fireAnimUntil = 0;
     isMovingLeft = false;
     isMovingRight = false;
     isJump = false;
