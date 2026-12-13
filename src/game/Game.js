@@ -206,10 +206,6 @@ class BaseLevel extends Phaser.Scene {
         mario.colliders.floorLayerCollider = this.physics.add.collider(mario, floorLayer);
         mario.colliders.enemyLayerCollider = this.physics.add.collider(mario, enemyLayer, playerDie, null, this); // Call die function when mario collides with enemyLayerItem
 
-        // // overlap checks need to be made after colliders
-        // // object1, object2, collideCallback, processCallback, callbackContext)
-        this.physics.add.overlap(mario, enemyLayer, null, null, this);
-
         this.createMainButtons();
         if (!this.sys.game.device.os.desktop || (this.sys.game.device.os.desktop && Config.elementSettings.showMobileButtonsOnDesktop)) this.createMobileButtons();
         this.initializeObjectLayer();
