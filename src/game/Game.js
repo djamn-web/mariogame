@@ -162,7 +162,7 @@ class BaseLevel extends Phaser.Scene {
         enemyLayer.setCollisionBetween(1, 400); // It is possible to collide with all enemy layer
 
         // World border
-        this.physics.world.setBounds(0, 0, map.widthInPixels, map.heightInPixels, 128, true, true, false, true);
+        this.physics.world.setBounds(0, 0, map.widthInPixels, map.heightInPixels, true, true, false, false);
 
         // Player settings
         mario = map.createFromObjects('gameobjects', {
@@ -366,7 +366,7 @@ class BaseLevel extends Phaser.Scene {
 
         if (!this.sys.game.device.os.desktop || (this.sys.game.device.os.desktop && Config.elementSettings.showFullscreenButtonOnDesktop)) fullscreenButton = this.createButton(buttonX - buttonWidth - gap, buttonY, 'fullscreenbutton', Config.hovercolor, false, true, () => toggleFullscreenMode());
 
-        const settingsButton = this.createButton(buttonX, buttonY, 'settingsbutton', '0xA1A1A1', false, true, () => toggleSettingsMenu(false));
+        const settingsButton = this.createButton(buttonX, buttonY, 'settingsbutton', 0xA1A1A1, false, true, () => toggleSettingsMenu(false));
         buttonY += settingsButton.height + gap;
 
         reloadGameButton = this.createButton(buttonX, buttonY, 'reloadbutton', Config.hovercolor, false, true, () => restartGame());
@@ -388,14 +388,14 @@ class BaseLevel extends Phaser.Scene {
             track: {
                 width: 1, height: 1,
                 radius: 5,
-                color: 1000, alpha: 1,
+                color: 0x333333, alpha: 1,
                 shape: 'rectangle'
             },
 
             thumb: {
                 width: 10, height: 10,
                 radius: 10,
-                color: 0x256, alpha: 1,
+                color: 0x000000, alpha: 1,
                 // strokeColor: undefined, strokeAlpha: 1, strokeWidth: 2,
                 shape: 'rectangle'
             },
@@ -428,12 +428,12 @@ class BaseLevel extends Phaser.Scene {
     }
 
     createMobileButtons() {
-        const jumpbutton = this.createButton(Config.canvas.width - 70, Config.canvas.height - 70, 'jumpbutton', '#000', true, false, () => { jump(); isJump = true }, () => isJump = false,)
-        this.createButton(jumpbutton.x - jumpbutton.width - 35, Config.canvas.height - 70, 'firebutton', '#000', true, false, () => { shoot(); isFire = true }, () => isFire = false)
+        const jumpbutton = this.createButton(Config.canvas.width - 70, Config.canvas.height - 70, 'jumpbutton', 0x000000, true, false, () => { jump(); isJump = true }, () => isJump = false,)
+        this.createButton(jumpbutton.x - jumpbutton.width - 35, Config.canvas.height - 70, 'firebutton', 0x000000, true, false, () => { shoot(); isFire = true }, () => isFire = false)
 
         // Left + Right Button
-        const leftButton = this.createButton(Config.leftRightButtonPosition, Config.canvas.height - 70, 'leftbutton', '#000', true, false, () => isMovingLeft = true, () => isMovingLeft = false,);
-        this.createButton(Config.leftRightButtonPosition + leftButton.width, Config.canvas.height - 70, 'rightbutton', '#000', true, false, () => isMovingRight = true, () => isMovingRight = false);
+        const leftButton = this.createButton(Config.leftRightButtonPosition, Config.canvas.height - 70, 'leftbutton', 0x000000, true, false, () => isMovingLeft = true, () => isMovingLeft = false,);
+        this.createButton(Config.leftRightButtonPosition + leftButton.width, Config.canvas.height - 70, 'rightbutton', 0x000000, true, false, () => isMovingRight = true, () => isMovingRight = false);
     }
 
     createButton(x, y, texture, tintColor, showTintForPointerClick, showTintForPointerOver, onClick, onClickFinished = null,) {
@@ -441,13 +441,13 @@ class BaseLevel extends Phaser.Scene {
         button.setScrollFactor(0);
         button.on('pointerdown', onClick);
 
-        if (tintColor && showTintForPointerClick) {
+        if (tintColor != null && showTintForPointerClick) {
             button.on('pointerdown', function () { this.setTint(tintColor); });
             button.on('pointerup', function () { this.clearTint(); });
             button.on('pointerout', function () { this.clearTint(); });
         }
 
-        if (tintColor && showTintForPointerOver) {
+        if (tintColor != null && showTintForPointerOver) {
             button.on('pointerover', function () { this.setTint(tintColor); });
             button.on('pointerout', function () { this.clearTint(); });
         }
@@ -941,6 +941,9 @@ function resetVariables(resetCounter, resetLevels, resetTotalFails = false) {
     lastfire = 0;
     isMovingLeft = false;
     isMovingRight = false;
+    isJump = false;
+    isFire = false;
+    counter = 0;
     maxFireballs = Config.fire.maxFireballs;
     snowflakes = [];
 }

@@ -48,7 +48,7 @@ export class FinishedLastLevel extends Phaser.Scene {
 // https://newdocs.phaser.io/docs/3.60.0/Phaser.GameObjects.Particles.ParticleEmitter
 function handleParticles(object, finishedAllLevels) {
     const particles1 = object.add.particles(-5, height + 5, 'whiteparticle', {
-        speed: { min: 500, max: 200 },
+        speed: { min: 200, max: 500 },
         lifespan: 500,
         quantity: 4,
         gravityY: 30,
@@ -58,7 +58,7 @@ function handleParticles(object, finishedAllLevels) {
     });
 
     const particles2 = object.add.particles(-5, height + 5, 'greenparticle', {
-        speed: { min: 500, max: 200 },
+        speed: { min: 200, max: 500 },
         lifespan: 550,
         quantity: 4,
         gravityY: 30,
@@ -69,7 +69,7 @@ function handleParticles(object, finishedAllLevels) {
     });
 
     const particles3 = object.add.particles(width + 5, height + 5, 'orangeparticle', {
-        speed: { min: 500, max: 200 },
+        speed: { min: 200, max: 500 },
         lifespan: 500,
         quantity: 4,
         gravityY: 30,
@@ -79,7 +79,7 @@ function handleParticles(object, finishedAllLevels) {
     });
 
     const particles4 = object.add.particles(width + 5, height + 5, 'redparticle', {
-        speed: { min: 500, max: 200 },
+        speed: { min: 200, max: 500 },
         lifespan: 550,
         quantity: 4,
         gravityY: 30,
@@ -102,7 +102,7 @@ function handleParticles(object, finishedAllLevels) {
         });
 
         const greenParticlesMain = object.add.particles(width / 1.2, height / 6, 'greenparticle', {
-            speed: { min: 300, max: 200 },
+            speed: { min: 200, max: 300 },
             lifespan: 600,
             quantity: 4,
             gravityY: 30,
@@ -112,7 +112,7 @@ function handleParticles(object, finishedAllLevels) {
         });
 
         const redParticlesMain2 = object.add.particles(width / 1.2, height / 6, 'orangeparticle', {
-            speed: { min: 300, max: 200 },
+            speed: { min: 200, max: 300 },
             lifespan: 600,
             quantity: 6,
             gravityY: 30,
