@@ -810,11 +810,18 @@ function shoot() {
         level.physics.add.overlap(fireball, bullets, destroyEnemy, null, this);
         level.physics.add.overlap(fireball, goombas, destroyEnemy, null, this);
 
-        level.time.delayedCall(Config.fire.lifespan, function () {
-            maxFireballs++;
-            fireball.destroy();
+        fireball.lifespanTimer = level.time.delayedCall(Config.fire.lifespan, () => {
+            destroyFireball(fireball);
         }, [], this);
     }
+}
+
+function destroyFireball(fireball) {
+    if (!fireball?.active) return;
+
+    fireball.lifespanTimer?.remove();
+    fireball.destroy();
+    maxFireballs = Math.min(maxFireballs + 1, Config.fire.maxFireballs);
 }
 
 function removeMarioColliders() {
@@ -959,6 +966,8 @@ function resetVariables(resetCounter, resetLevels, resetTotalFails = false) {
 }
 
 function destroyEnemy(fireball, entity) {
+    if (!fireball?.active || !entity?.active) return;
+
     let points = 0;
 
     if (entity.name === Config.bullet.name || entity.name === Config.bullet.redName) points = Config.bullet.bulletHitPoints;
@@ -966,6 +975,7 @@ function destroyEnemy(fireball, entity) {
 
     updateScoreText(points);
     pop.play();
+    destroyFireball(fireball);
     entity.destroy();
 }
 
