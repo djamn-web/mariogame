@@ -84,7 +84,7 @@ class Config {
         frames: {
             initialFrame: 0,
             framesName: 'explosion',
-            breakingAnimation: [0, 1, 2, 3, 4, 5],
+            explosionAnimation: [0, 1, 2, 3, 4, 5],
             frameRate: 10, // two frames per second
             repeat: 0,
         }
@@ -144,6 +144,7 @@ class Config {
 
     static bullet = {
         name: 'bullet',
+        redName: 'bullet-red',
         bulletHitPoints: 20,
     }
 }

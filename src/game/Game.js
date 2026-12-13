@@ -173,10 +173,8 @@ class BaseLevel extends Phaser.Scene {
         this.physics.world.enable(mario);
         mario.setDepth(1)
         mario.body.setCollideWorldBounds(Config.player.collideWithWorldBounds);
-        mario.body.setSize(Config.player.sizeX, Config.player.sizeY)
-        mario.setScale(Config.player.scaleX, Config.player.scaleY)
-        mario.body.height = mario.displayHeight; // body.height is initially height in objectlayer not scaled height
-        mario.body.width = mario.body.displayWidth;
+        mario.setScale(Config.player.scaleX, Config.player.scaleY);
+        mario.body.setSize(Config.player.sizeX, Config.player.sizeY);
         mario.setFlipX(Config.player.initialFlip);
         mario.body.setMaxVelocity(Config.player.maxVelocityX, Config.player.maxVelocityY);  //the player will fall through plattforms if gravity is accelerating it to more than 1000px/s
         mario.colliders = {};
@@ -466,7 +464,7 @@ class BaseLevel extends Phaser.Scene {
         let whiteplatforms = this.createPlatformsAndAddTweens(map, 'white', 0);
         let brownplatforms = this.createPlatformsAndAddTweens(map, 'brown', 1);
 
-        let platforms = this.physics.add.group({ immovable: true, allowGravity: false });
+        platforms = this.physics.add.group({ immovable: true, allowGravity: false });
         platforms.addMultiple(whiteplatforms);
         platforms.addMultiple(brownplatforms);
 
@@ -578,7 +576,7 @@ class BaseLevel extends Phaser.Scene {
         this.physics.add.overlap(mario, fakeFinishFlags, handleExplosionDying, null, this);
         this.physics.add.overlap(mario, goombas, handleGoombaHit, null, this);
         this.physics.add.overlap(mario, coins, collectCoins, null, this);
-        this.physics.add.overlap(goombas, goombaWalls, handleGoombaWallCollision, null, this);
+        this.physics.add.collider(goombas, goombaWalls, handleGoombaWallCollision, null, this);
 
         mario.colliders.bulletsNormalCollider = this.physics.add.overlap(mario, bulletsNormal, playerDie, null, this);
         mario.colliders.bulletsRedCollider = this.physics.add.overlap(mario, bulletsRed, handleExplosionDying, null, this);
@@ -950,7 +948,7 @@ function resetVariables(resetCounter, resetLevels, resetTotalFails = false) {
 function destroyEnemy(fireball, entity) {
     let points = 0;
 
-    if (entity.name === Config.bullet.name) points = Config.bullet.bulletHitPoints;
+    if (entity.name === Config.bullet.name || entity.name === Config.bullet.redName) points = Config.bullet.bulletHitPoints;
     else if (entity.name === Config.goomba.name) points = Config.goomba.goombaHitPoints;
 
     updateScoreText(points);
@@ -958,9 +956,14 @@ function destroyEnemy(fireball, entity) {
     entity.destroy();
 }
 
-function handleGoombaWallCollision(goomba, tile) {
-    goomba.setFlipX(!goomba.flipX);
-    goomba.body.velocity.x *= -1;
+function handleGoombaWallCollision(goomba, wall) {
+    if (goomba.body.touching.right || goomba.body.blocked.right) {
+        goomba.body.setVelocityX(-Math.abs(Config.goomba.velocityX));
+        goomba.setFlipX(!Config.goomba.initialFlip);
+    } else if (goomba.body.touching.left || goomba.body.blocked.left) {
+        goomba.body.setVelocityX(Math.abs(Config.goomba.velocityX));
+        goomba.setFlipX(Config.goomba.initialFlip);
+    }
 }
 
 function handleGoombaHit(mario, goomba) {
@@ -1066,7 +1069,9 @@ function toggleFullscreenMode() {
         return scale.startFullscreen();
     }
 
-    canvas[fullscreen.request]();
+    if (fullscreen.available && fullscreen.request && typeof canvas[fullscreen.request] === 'function') {
+        canvas[fullscreen.request]();
+    }
     showMobileFullscreenHint();
 
     if (screen.orientation?.lock) {
