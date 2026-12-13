@@ -49,8 +49,7 @@ export class Menu {
 
         levelsToShow.forEach(level => {
             const btn = this.createButton(currentX, baseHeight, 'button', () => {
-                Config.startCurrentLevel = level.id;
-                this.scene.start(level.scene);
+                this.scene.start(level.scene, { levelId: level.id, totalFails: 0, fails: 0, gameTime: 0 });
             });
 
             const titleText = this.createText(currentX, titleY, level.titleKey, '28px', '#000', '#000', 0.5, "bold");
