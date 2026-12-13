@@ -144,6 +144,10 @@ class BaseLevel extends Phaser.Scene {
         }
     }
 
+    getBackgroundTextures() {
+        return { sky: 'clouds', middle: 'bushes', foreground: 'trees' };
+    }
+
     create() {
         if (!music.isPlaying) { music.play(); }
         currentLevel = Config.startCurrentLevel;
@@ -151,9 +155,10 @@ class BaseLevel extends Phaser.Scene {
         map = this.make.tilemap({ key: levels[currentLevel - 1].name }); //Creates Tilemap with name map
 
         // Background
-        skyLayer = this.add.tileSprite(0, 0, map.widthInPixels, map.heightInPixels, 'clouds').setOrigin(0, 0);
-        middleLayer = this.add.tileSprite(0, map.heightInPixels - 540, map.widthInPixels, 640, 'bushes').setOrigin(0, 0);
-        foregroundLayer = this.add.tileSprite(0, map.heightInPixels - 480, map.widthInPixels, 480, 'trees').setOrigin(0, 0);
+        const bgTextures = this.getBackgroundTextures();
+        skyLayer = this.add.tileSprite(0, 0, map.widthInPixels, map.heightInPixels, bgTextures.sky).setOrigin(0, 0);
+        middleLayer = this.add.tileSprite(0, map.heightInPixels - 540, map.widthInPixels, 640, bgTextures.middle).setOrigin(0, 0);
+        foregroundLayer = this.add.tileSprite(0, map.heightInPixels - 480, map.widthInPixels, 480, bgTextures.foreground).setOrigin(0, 0);
 
         // Layer creation
         const floorTiles = map.addTilesetImage('mariotiles');
@@ -668,6 +673,10 @@ class Level2 extends BaseLevel {
 }
 
 class Level3 extends BaseLevel {
+    getBackgroundTextures() {
+        return { sky: 'clouds-winter', middle: 'bushes-winter', foreground: 'trees-winter' };
+    }
+
     preload() {
         super.preload();
     }
@@ -675,22 +684,6 @@ class Level3 extends BaseLevel {
     create() {
         level = this;
         super.create();
-
-        skyLayer.destroy();
-        middleLayer.destroy();
-        foregroundLayer.destroy();
-
-        skyLayer = this.add.tileSprite(0, 0, map.widthInPixels, map.heightInPixels, 'clouds-winter');
-        skyLayer.setOrigin(0, 0)
-        skyLayer.setDepth(-3);
-
-        middleLayer = this.add.tileSprite(0, map.heightInPixels - 540, map.widthInPixels, 640, 'bushes-winter');
-        middleLayer.setOrigin(0, 0)
-        middleLayer.setDepth(-2);
-
-        foregroundLayer = this.add.tileSprite(0, map.heightInPixels - 480, map.widthInPixels, 480, 'trees-winter');
-        foregroundLayer.setOrigin(0, 0)
-        foregroundLayer.setDepth(-1);
     }
 
     update() {
